@@ -90,7 +90,7 @@ export default class PropertyService {
     property.seller = await UserService.find({ email: property.advertiserEmail });
 
     if (property.verified === 'rejected') {
-      property.reasonRejected = (await prisma.reasonRejectedProperty.findFirst({ where: { propertyId: property.id, sharingRejected: false } })).reason;
+      property.reasonRejected = (await prisma.reasonRejectedProperty.findFirst({ where: { propertyId: property.id } })).reason;
     }
 
     return property;
