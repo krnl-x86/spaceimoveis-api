@@ -1,4 +1,3 @@
-import sgMail from '@sendgrid/mail';
 import axios from 'axios';
 import dotenv from 'dotenv';
 import { initializeApp } from 'firebase/app';
@@ -27,7 +26,6 @@ import UserService from './userService.js';
 import sendEmail from './emailService.js';
 
 dotenv.config();
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 const app = initializeApp(firebaseConfig);
 const storage = getStorage(app);

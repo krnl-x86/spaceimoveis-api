@@ -1,4 +1,3 @@
-import sgMail from '@sendgrid/mail';
 import dotenv from 'dotenv';
 import { initializeApp } from 'firebase/app';
 import { getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
@@ -16,8 +15,6 @@ const app = initializeApp(firebaseConfig);
 const storage = getStorage(app);
 
 dotenv.config();
-
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 export default class AnnouncementService {
   static async getAnnouncement(id) {

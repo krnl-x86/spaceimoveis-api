@@ -1,4 +1,3 @@
-import sgMail from '@sendgrid/mail';
 import dotenv from 'dotenv';
 import { initializeApp } from 'firebase/app';
 import { deleteObject, getStorage, ref } from 'firebase/storage';
@@ -15,7 +14,6 @@ const app = initializeApp(firebaseConfig);
 const storage = getStorage(app);
 
 dotenv.config();
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 export default class AdminService extends UserService {
   static async getLastPublishedProperties(page = 1, take = 10) {
@@ -86,18 +84,15 @@ export default class AdminService extends UserService {
     await prisma.reasonRejectedProperty.create({ data: { propertyId: property.id, reason: reason || 'Sem motivo informado.' } });
     await prisma.property.update({ where: { id: property.id }, data: { verified: 'rejected' } });
 
-    let message = 'Anúncio rejeitado.';
+    const message = 'Anúncio rejeitado.';
 
     const mailOptions = {
-      from: process.env.EMAIL_ADDRESS,
       to: seller.email,
       subject: 'Anúncio de imóvel negado.',
-      text: emailBody,
+      body: emailBody,
     };
 
-    sgMail
-      .send(mailOptions)
-      .catch(() => { message += ' Mas o email não pode ser enviado.'; });
+    await sendEmail(mailOptions);
 
     return { message };
   }
@@ -113,18 +108,15 @@ export default class AdminService extends UserService {
     const emailBody = 'Seu imóvel foi aprovado pela administração!';
     const seller = await this.find({ email: property.advertiserEmail });
 
-    let message = 'Imóvel aprovado com sucesso!';
+    const message = 'Imóvel aprovado com sucesso!';
 
     const mailOptions = {
-      from: process.env.EMAIL_ADDRESS,
       to: seller.email,
       subject: 'Anúncio de imóvel aprovado.',
-      text: emailBody,
+      body: emailBody,
     };
 
-    sgMail
-      .send(mailOptions)
-      .catch(() => { message += ' Mas o email não pode ser enviado.'; });
+    await sendEmail(mailOptions);
 
     return { message };
   }
@@ -150,18 +142,15 @@ export default class AdminService extends UserService {
 
     await prisma.user.update({ where: { id: user.id }, data: { active: false } });
 
-    let message = 'Usuário removido com sucesso.';
+    const message = 'Usuário removido com sucesso.';
 
     const mailOptions = {
-      from: process.env.EMAIL_ADDRESS,
       to: user.email,
       subject: 'Cadastro de usuário negado.',
-      text: emailBody,
+      body: emailBody,
     };
 
-    sgMail
-      .send(mailOptions)
-      .catch(() => { message += ' Mas o email não pode ser enviado.'; });
+    await sendEmail(mailOptions);
 
     return { message };
   }
