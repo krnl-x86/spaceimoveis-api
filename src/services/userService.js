@@ -1,4 +1,3 @@
-import sgMail from '@sendgrid/mail';
 import dotenv from 'dotenv';
 import { initializeApp } from 'firebase/app';
 import { deleteObject, getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
@@ -8,9 +7,9 @@ import firebaseConfig from '../config/firebase.js';
 import prisma, { excludeFromObject } from '../config/prisma.js';
 import ConfigurableError from '../errors/ConfigurableError.js';
 import { validateBoolean, validateCnpj, validateCpf, validateCreci, validateEmail, validatePassword, validatePhone, validateString, validateUF, validateUserType } from '../validators/inputValidators.js';
+import sendEmail from './emailService.js';
 
 dotenv.config();
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 const app = initializeApp(firebaseConfig);
 const storage = getStorage(app);
@@ -316,17 +315,14 @@ export default class UserService {
     await prisma.user.update({ where: { email: receiverEmail }, data: { otp: otp.toString(), otpTtl } });
 
     const mailOptions = {
-      from: process.env.EMAIL_ADDRESS,
       to: receiverEmail,
       subject: 'Redefinição de Senha',
-      text: `Seu código para redefinição de senha é ${otp} e ele irá se espirar em 6 minutos`,
+      body: `Seu código para redefinição de senha é ${otp} e ele irá se espirar em 6 minutos`,
     };
 
-    let response = 'Foi enviado um email para recuperar sua senha';
+    const response = 'Foi enviado um email para recuperar sua senha';
 
-    sgMail
-      .send(mailOptions)
-      .catch(() => { response = 'Ocorreu um erro ao enviar o email, tente novamente mais tarde.'; });
+    await sendEmail(mailOptions);
 
     return { message: response };
   }
